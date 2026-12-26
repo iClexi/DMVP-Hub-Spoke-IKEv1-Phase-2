@@ -1,3 +1,39 @@
+**English** &nbsp; / &nbsp; [Español](README.es.md)
+
+<h1 align="center">DMVPN Phase 2 with EIGRP</h1>
+
+<p align="center"><a href="https://youtu.be/W1ePrYkyxNs">Watch the lab</a> &nbsp; · &nbsp; <a href="docs/Documentacion%20Tecnica%20Profesional.pdf">Technical report (ES)</a> &nbsp; · &nbsp; <a href="./configs/">Configuration files</a></p>
+
+Map the hub and two spokes to their NHRP registrations. Check the peer and IPsec views separately from the hub-to-branch test.
+
+> **Legacy lab.** IKEv1 is deprecated. This setup is kept for comparison and maintenance of older installations. [RFC 9395](https://www.rfc-editor.org/rfc/rfc9395.html)
+
+![Original topology · DMVPN Phase 2 with EIGRP](images/01_topologia_general.png)
+
+## Read the evidence
+
+| Sequence | Capture | Source |
+|---|---|---|
+| 1 | [Hub registrations](images/04_r1_show_ip_nhrp.png) | Image 04 |
+| 2 | [Spoke peer](images/05_r3_show_crypto_isakmp_sa.png) | Image 05 |
+| 3 | [IPsec detail I](images/06_r2_show_crypto_ipsec_sa_parte1.png) | Image 06 |
+| 4 | [IPsec detail II](images/07_r2_show_crypto_ipsec_sa_parte2.png) | Image 07 |
+| 5 | [Hub to branch](images/02_ping_pc_hub_a_pc_spoke1.png) | Image 02 |
+
+Reachability from the hub alone does not establish a direct spoke path. For that claim, record the next hop and a branch-to-branch trace.
+
+[All captures](./images/) · [Verification sheet](docs/check.md) · [Cisco DMVPN](https://www.cisco.com/c/en/us/support/docs/security/dynamic-multipoint-vpn-dmvpn/111976-dmvpn-troubleshoot-00.html)
+
+The screenshots come from the original lab. Reproduce only inside an isolated network with your own addresses and credentials.
+
+---
+
+[MIT](LICENSE) for original contributions by Michael Robles. Third-party code, brands and assets retain their own terms.
+
+<a id="original"></a>
+<details>
+<summary>Original documentation / Documento original</summary>
+
 # DMVPN Hub and Spoke Fase 2 con IKEv1 y EIGRP
 
 <p align="center">
@@ -547,3 +583,6 @@ DMVP-Hub-Spoke-IKEv1-Phase-2/
 El laboratorio demuestra una VPN **DMVPN Hub and Spoke Fase 2** usando **IKEv1/IPsec** y **EIGRP**. Las evidencias confirman que las interfaces están activas, los Spokes se registran mediante NHRP, IKEv1 queda en estado `QM_IDLE`, IPsec protege tráfico, EIGRP aprende rutas dinámicas y existe conectividad entre las LANs.
 
 La prueba más importante es la comunicación entre Spokes, porque confirma el comportamiento esperado de **DMVPN Fase 2**.
+
+
+</details>
