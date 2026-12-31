@@ -366,6 +366,10 @@ PC-SPOKE2> ping 192.168.84.10
 
 R1-HUB mostró los registros NHRP de las sucursales, la sesión IKEv1 llegó a `QM_IDLE` e IPsec registró tráfico. El ping desde la sede central confirma el acceso a la sucursal. Para distinguir un trayecto directo entre sucursales, se comparan el siguiente salto y los pares que muestra la sucursal.
 
+### Distinguir acceso a una sede y tráfico directo entre sedes
+
+Una respuesta desde R1 solo verifica ese recorrido. Para comprobar el enlace entre las sucursales, anota en R2 el siguiente salto de la red de R3 y el par NHRP antes de enviar tráfico. Repite la lectura después de la prueba y comprueba si aparece el par de R3. Si solo se ve el concentrador, conserva ese resultado como acceso mediante R1 hasta tener una traza entre sucursales.
+
 ---
 
 Michael Robles · [Licencia MIT](docs/LICENSE.es.md)

@@ -4,7 +4,7 @@
 
 [Video](https://youtu.be/W1ePrYkyxNs) · [Technical report (PDF)](docs/technical-report.en.pdf)
 
-> The screenshots come from the original lab. Identifying details have been masked in this edition.The configuration files use placeholders for private fields. Use them as references.
+> The screenshots come from the original lab. Identifying details have been masked in this edition. The configuration files use placeholders for private fields. Use them as references.
 
 R2-SPOKE1 and R3-SPOKE2 register with R1-HUB using NHRP. In DMVPN Phase 2, EIGRP preserves the remote spoke as the next hop so that the branches can establish a direct IPsec path.
 
@@ -363,6 +363,10 @@ PC-SPOKE2> ping 192.168.84.10
 ## Result
 
 R1-HUB listed the spokes in NHRP, the IKEv1 session reached `QM_IDLE` and IPsec recorded traffic. A successful ping from the hub establishes branch reachability. To identify a direct spoke path, compare the next hop and the peer entries on a spoke.
+
+### Distinguish hub reachability from a direct branch path
+
+A reply from R1 verifies only that path. To check the link between branches, record the next hop for the R3 network and the NHRP peer on R2 before sending traffic. Read them again after the test and check for a peer corresponding to R3. If only the hub appears, document reachability through R1 until you have a branch-to-branch trace.
 
 ---
 
