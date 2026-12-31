@@ -1,156 +1,37 @@
-**English** &nbsp; / &nbsp; [Español](README.es.md)
+<p align="right"><a href="README.es.md">Español</a></p>
 
 <h1 align="center">DMVPN Phase 2 with EIGRP</h1>
 
-<p align="center"><a href="https://youtu.be/W1ePrYkyxNs">Watch the lab</a> &nbsp; · &nbsp; <a href="docs/Documentacion%20Tecnica%20Profesional.pdf">Technical report (ES)</a> &nbsp; · &nbsp; <a href="./configs/">Configuration files</a></p>
+[Video](https://youtu.be/W1ePrYkyxNs) · [Technical report (PDF)](docs/technical-report.en.pdf)
 
-Map the hub and two spokes to their NHRP registrations. Check the peer and IPsec views separately from the hub-to-branch test.
+> The screenshots come from the original lab. Identifying details have been masked in this edition.The configuration files use placeholders for private fields. Use them as references.
 
-> **Legacy lab.** IKEv1 is deprecated. This setup is kept for comparison and maintenance of older installations. [RFC 9395](https://www.rfc-editor.org/rfc/rfc9395.html)
+R2-SPOKE1 and R3-SPOKE2 register with R1-HUB using NHRP. In DMVPN Phase 2, EIGRP preserves the remote spoke as the next hop so that the branches can establish a direct IPsec path.
 
-![Original topology · DMVPN Phase 2 with EIGRP](images/01_topologia_general.png)
+## Topology
 
-## Read the evidence
+![DMVPN Hub and Spoke topology](images/01_topologia_general.png)
 
-| Sequence | Capture | Source |
-|---|---|---|
-| 1 | [Hub registrations](images/04_r1_show_ip_nhrp.png) | Image 04 |
-| 2 | [Spoke peer](images/05_r3_show_crypto_isakmp_sa.png) | Image 05 |
-| 3 | [IPsec detail I](images/06_r2_show_crypto_ipsec_sa_parte1.png) | Image 06 |
-| 4 | [IPsec detail II](images/07_r2_show_crypto_ipsec_sa_parte2.png) | Image 07 |
-| 5 | [Hub to branch](images/02_ping_pc_hub_a_pc_spoke1.png) | Image 02 |
+  <b>Figure 1.</b> DMVPN topology with 1 Hub, 2 Spokes, ISP router, IOSvL2 switches and VPCS.
 
-Reachability from the hub alone does not establish a direct spoke path. For that claim, record the next hop and a branch-to-branch trace.
+### Devices used
 
-[All captures](./images/) · [Verification sheet](docs/check.md) · [Cisco DMVPN](https://www.cisco.com/c/en/us/support/docs/security/dynamic-multipoint-vpn-dmvpn/111976-dmvpn-troubleshoot-00.html)
-
-The screenshots come from the original lab. Reproduce only inside an isolated network with your own addresses and credentials.
-
----
-
-[MIT](LICENSE) for original contributions by Michael Robles. Third-party code, brands and assets retain their own terms.
-
-<a id="original"></a>
-<details>
-<summary>Original documentation / Documento original</summary>
-
-# DMVPN Hub and Spoke Fase 2 con IKEv1 y EIGRP
-
-<p align="center">
-  <img src="https://img.shields.io/badge/GNS3-Lab-blue?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/VPN-DMVPN-orange?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Fase-2-success?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/IKE-IKEv1-red?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/IPsec-AES--256-critical?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Routing-EIGRP-purple?style=for-the-badge" />
-</p>
-
-<p align="center">
-  <b>VPN Hub and Spoke punto a multipunto usando DMVPN Fase 2, IKEv1/IPsec y EIGRP</b>
-</p>
-
----
-
-## Datos del proyecto
-
-| Campo | Detalle |
+| Device | Rol |
 |---|---|
-| **Autor** | Michael David Robles Fermín |
-| **Matrícula** | 2025-0845 |
-| **Asignatura** | Seguridad de Redes |
-| **Práctica** | DMVPN 1 Hub y 2 Spokes |
-| **Tipo de VPN** | DMVPN Hub and Spoke punto a multipunto |
-| **Fase DMVPN** | Fase 2 |
-| **Seguridad** | IKEv1/IPsec |
-| **Enrutamiento dinámico** | EIGRP |
-| **Video demostrativo** | https://youtu.be/W1ePrYkyxNs |
-| **Repositorio** | https://github.com/iClexi/DMVP-Hub-Spoke-IKEv1-Phase-2 |
+| **R1-HUB** | Central router of the DMVPN cloud |
+| **R2-SPOKE1** | First remote router |
+| **R3-SPOKE2** | Second remote router |
+| **ISP** | Router simulating the public network |
+| **SW-HUB** | IOSvL2 switch of the Hub's LAN |
+| **SW-SPOKE1** | IOSvL2 switch on the Spoke 1 LAN |
+| **SW-SPOKE2** | IOSvL2 switch on the Spoke 2 LAN |
+| **PC-HUB** | VPCS of Hub LAN |
+| **PC-SPOKE1** | VPCS of Spoke 1 LAN |
+| **PC-SPOKE2** | VPCS of Spoke 2 LAN |
 
----
+### Main Connections
 
-## Documentación técnica profesional
-
-La documentación técnica profesional completa se encuentra en la carpeta [`docs/`](docs/).
-
-| Archivo | Descripción |
-|---|---|
-| [`docs/Documentacion Tecnica Profesional.pdf`](docs/Documentacion%20Tecnica%20Profesional.pdf) | Documento técnico profesional en PDF con objetivo, topología, parámetros, evidencias, explicación y configuraciones utilizadas. |
-
-> El README funciona como una versión resumida y visual de la documentación técnica. La documentación completa está en el PDF indicado arriba.
-
----
-
-## Índice
-
-- [Descripción general](#descripción-general)
-- [Objetivo de la práctica](#objetivo-de-la-práctica)
-- [Topología](#topología)
-- [Direccionamiento IP](#direccionamiento-ip)
-- [VLANs utilizadas](#vlans-utilizadas)
-- [Parámetros de la VPN](#parámetros-de-la-vpn)
-- [Explicación técnica](#explicación-técnica)
-- [Archivos de configuración](#archivos-de-configuración)
-- [Evidencias](#evidencias)
-- [Comandos de verificación](#comandos-de-verificación)
-- [Estructura del repositorio](#estructura-del-repositorio)
-- [Conclusión](#conclusión)
-
----
-
-## Descripción general
-
-Este laboratorio implementa una VPN **DMVPN Fase 2** con diseño **Hub and Spoke**. La topología está formada por un router central, dos routers remotos, un router ISP y una LAN detrás de cada peer DMVPN.
-
-El router **R1-HUB** funciona como el Hub de la VPN. Los routers **R2-SPOKE1** y **R3-SPOKE2** funcionan como Spokes. El router **ISP** representa la red pública o Internet simulado dentro de GNS3.
-
-La comunicación entre las LANs privadas se realiza mediante una nube **DMVPN** protegida con **IKEv1/IPsec**. El ISP solo conecta las IP WAN de los routers, pero no participa en el cifrado ni tiene configuradas las redes privadas internas.
-
----
-
-## Objetivo de la práctica
-
-Configurar y demostrar una VPN **Hub and Spoke punto a multipunto DMVPN Fase 2 con IKEv1 y enrutamiento dinámico**.
-
-La práctica demuestra:
-
-- Conectividad WAN entre el Hub y los Spokes a través del ISP.
-- Túnel DMVPN usando **GRE multipunto**.
-- Registro de Spokes en el Hub mediante **NHRP**.
-- Seguridad mediante **IKEv1/IPsec**.
-- Anuncio automático de redes mediante **EIGRP**.
-- Comunicación entre Hub y Spokes.
-- Comunicación directa **Spoke-to-Spoke**, característica clave de DMVPN Fase 2.
-
----
-
-## Topología
-
-<p align="center">
-  <img src="images/01_topologia_general.png" alt="Topología general DMVPN Hub and Spoke" width="900">
-</p>
-
-<p align="center">
-  <b>Figura 1.</b> Topología DMVPN con 1 Hub, 2 Spokes, router ISP, switches IOSvL2 y VPCS.
-</p>
-
-### Dispositivos utilizados
-
-| Dispositivo | Rol |
-|---|---|
-| **R1-HUB** | Router central de la nube DMVPN |
-| **R2-SPOKE1** | Primer router remoto |
-| **R3-SPOKE2** | Segundo router remoto |
-| **ISP** | Router que simula la red pública |
-| **SW-HUB** | Switch IOSvL2 de la LAN del Hub |
-| **SW-SPOKE1** | Switch IOSvL2 de la LAN del Spoke 1 |
-| **SW-SPOKE2** | Switch IOSvL2 de la LAN del Spoke 2 |
-| **PC-HUB** | VPCS de la LAN del Hub |
-| **PC-SPOKE1** | VPCS de la LAN del Spoke 1 |
-| **PC-SPOKE2** | VPCS de la LAN del Spoke 2 |
-
-### Conexiones principales
-
-| Desde | Interfaz | Hacia | Interfaz |
+| From | Interface | Toward | Interface |
 |---|---:|---|---:|
 | PC-HUB | e0 | SW-HUB | Gi0/1 |
 | SW-HUB | Gi0/0 | R1-HUB | Gi0/1 |
@@ -162,13 +43,11 @@ La práctica demuestra:
 | R3-SPOKE2 | Gi0/1 | SW-SPOKE2 | Gi0/0 |
 | SW-SPOKE2 | Gi0/1 | PC-SPOKE2 | e0 |
 
----
+## IP addressing
 
-## Direccionamiento IP
+### WAN Links
 
-### Enlaces WAN
-
-| Equipo | Interfaz | Dirección IP | Conectado hacia |
+| Device | Interface | IP address | Connected To |
 |---|---:|---:|---|
 | ISP | Gi0/0 | 20.25.8.45/30 | R1-HUB |
 | R1-HUB | Gi0/0 | 20.25.8.46/30 | ISP |
@@ -177,113 +56,101 @@ La práctica demuestra:
 | ISP | Gi0/2 | 20.25.8.53/30 | R3-SPOKE2 |
 | R3-SPOKE2 | Gi0/0 | 20.25.8.54/30 | ISP |
 
-### Redes LAN
+### LAN Networks
 
-| Sitio | Gateway | PC | Red |
+| Site | Gateway | PC | Network |
 |---|---:|---:|---:|
 | Hub | 192.168.45.1 | 192.168.45.10 | 192.168.45.0/24 |
-| Spoke 1 | 192.168.84.1 | 192.168.84.10 | 192.168.84.0/24 |
+| DMVPN Spoke 1 | 192.168.84.1 | 192.168.84.10 | 192.168.84.0/24 |
 | Spoke 2 | 192.168.58.1 | 192.168.58.10 | 192.168.58.0/24 |
 
-### Red del túnel DMVPN
+### DMVPN Tunnel Network
 
-| Router | Interfaz | IP de túnel |
+| Router | Interface | Tunnel IP |
 |---|---:|---:|
 | R1-HUB | Tunnel0 | 172.16.45.1/24 |
 | R2-SPOKE1 | Tunnel0 | 172.16.45.2/24 |
 | R3-SPOKE2 | Tunnel0 | 172.16.45.3/24 |
 
----
+## VLANs
 
-## VLANs utilizadas
+The IOSvL2 switches were used to represent each local network. Each site has its own VLAN.
 
-Los switches IOSvL2 se usaron para representar cada red local. Cada sitio tiene una VLAN propia.
-
-| Switch | VLAN | Nombre | Uso |
+| Switch | VLAN | Name | Uso |
 |---|---:|---|---|
-| SW-HUB | 45 | LAN_HUB | LAN detrás de R1-HUB |
-| SW-SPOKE1 | 84 | LAN_SPOKE1 | LAN detrás de R2-SPOKE1 |
-| SW-SPOKE2 | 58 | LAN_SPOKE2 | LAN detrás de R3-SPOKE2 |
+| SW-HUB | 45 | LAN_HUB | LAN behind R1-HUB |
+| SW-SPOKE1 | 84 | LAN_SPOKE1 | LAN behind R2-SPOKE1 |
+| SW-SPOKE2 | 58 | LAN_SPOKE2 | LAN behind R3-SPOKE2 |
 
----
+## VPN Parameters
 
-## Parámetros de la VPN
-
-| Parámetro | Valor |
+| Parameter | Value |
 |---|---|
-| Tipo de VPN | DMVPN |
-| Diseño | Hub and Spoke |
-| Fase | Fase 2 |
-| Modelo | Punto a multipunto |
-| Router Hub | R1-HUB |
-| Routers Spokes | R2-SPOKE1 y R3-SPOKE2 |
-| Protocolo de seguridad | IKEv1/IPsec |
-| Clave precompartida | ITLA20250845 |
-| Cifrado IKEv1 | AES 256 |
-| Hash IKEv1 | SHA |
-| Diffie-Hellman | Grupo 5 |
+| Type of VPN | DMVPN |
+| Design | Hub and Spoke |
+| Phase | Phase 2 |
+| Model | Point-to-multipoint |
+| Hub Router | R1-HUB |
+| Spoke Routers | R2-SPOKE1 and R3-SPOKE2 |
+| Security Protocol | IKEv1/IPsec |
+| Pre-shared key | `<LAB_KEY>` |
+| IKEv1 Encryption | AES 256 |
+| IKEv1 Hash | SHA |
+| Diffie-Hellman | Group 5 |
 | Transform-set | TS-DMVPN-IKEV1 |
-| Perfil IPsec | PROF-DMVPN-IKEV1 |
-| Modo IPsec | Transport |
-| Túnel | GRE multipunto |
-| NHRP Authentication | DMVPN45 |
+| IPsec Profile | PROF-DMVPN-IKEV1 |
+| IPsec Mode | Transport |
+| Tunnel | GRE multipoint |
+| NHRP Authentication | <NHRP_KEY> |
 | NHRP Network-ID | 45 |
-| Enrutamiento dinámico | EIGRP |
-| Proceso EIGRP | 45 |
+| Dynamic routing | EIGRP |
+| EIGRP Process | 45 |
 
----
-
-## Explicación técnica
+## Technical Explanation
 
 ### Hub and Spoke
 
-El diseño **Hub and Spoke** tiene un punto central, llamado Hub, y varios routers remotos, llamados Spokes. En este caso, **R1-HUB** funciona como centro de la nube DMVPN, mientras **R2-SPOKE1** y **R3-SPOKE2** se registran contra él.
+The **Hub and Spoke** design has a central point, called the Hub, and several remote routers, called Spokes. In this case, **R1-HUB** functions as the center of the DMVPN cloud, while **R2-SPOKE1** and **R3-SPOKE2** register against it.
 
-Este diseño es común cuando una sede principal necesita conectarse con varias sucursales.
+This design is common when a main office needs to connect with multiple branch offices.
 
----
+### Point-to-multipoint
 
-### Punto a multipunto
+The VPN is point-to-multipoint because it uses a single logical interface `Tunnel0` with GRE multipoint. This avoids creating an individual tunnel for each router pair.
 
-La VPN es punto a multipunto porque se utiliza una sola interfaz lógica `Tunnel0` con GRE multipunto. Esto evita crear un túnel individual para cada par de routers.
-
-El comando principal es:
+The main command is:
 
 ```cisco
 tunnel mode gre multipoint
 ```
 
-Con esto, la misma interfaz de túnel puede participar en la comunicación con múltiples peers.
+With this, the same tunnel interface can participate in communication with multiple peers.
 
----
+### DMVPN Phase 2
 
-### DMVPN Fase 2
+In **DMVPN Phase 2**, the Spokes can communicate directly with each other. The Hub helps with registration and initial resolution, but traffic between R2 and R3 can travel directly.
 
-En **DMVPN Fase 2**, los Spokes pueden comunicarse directamente entre ellos. El Hub ayuda en el registro y en la resolución inicial, pero el tráfico entre R2 y R3 puede viajar de forma directa.
-
-En el Hub se configuraron estos comandos:
+These commands were configured on the Hub:
 
 ```cisco
 no ip split-horizon eigrp 45
 no ip next-hop-self eigrp 45
 ```
 
-Estos comandos permiten que:
+These commands allow that:
 
-- R1 anuncie a un Spoke las rutas aprendidas desde otro Spoke.
-- El next-hop se mantenga como el Spoke real.
-- R2 pueda llegar a la LAN de R3 vía `172.16.45.3`.
-- R3 pueda llegar a la LAN de R2 vía `172.16.45.2`.
+- R1 announces to a Spoke the routes learned from another Spoke.
+- The next-hop remains as the real Spoke.
+- R2 can reach R3's LAN via `172.16.45.3`.
+- R3 can reach R2's LAN via `172.16.45.2`.
 
-Ese comportamiento es lo que diferencia la Fase 2 de un modelo donde todo el tráfico tendría que pasar por el Hub.
-
----
+This behavior is what differentiates Phase 2 from a model where all traffic would have to pass through the Hub.
 
 ### IKEv1/IPsec
 
-IKEv1 negocia la seguridad inicial entre los routers. IPsec protege el tráfico real que pasa por el túnel GRE.
+IKEv1 negotiates the initial security between the routers. IPsec protects the actual traffic that passes through the GRE tunnel.
 
-Configuración base usada:
+Base configuration used:
 
 ```cisco
 crypto isakmp policy 10
@@ -293,7 +160,7 @@ crypto isakmp policy 10
  group 5
  lifetime 86400
 
-crypto isakmp key ITLA20250845 address 0.0.0.0 0.0.0.0
+crypto isakmp key <LAB_KEY> address 0.0.0.0 0.0.0.0
 
 crypto ipsec transform-set TS-DMVPN-IKEV1 esp-aes 256 esp-sha-hmac
  mode transport
@@ -302,26 +169,24 @@ crypto ipsec profile PROF-DMVPN-IKEV1
  set transform-set TS-DMVPN-IKEV1
 ```
 
-El perfil IPsec se aplica al túnel con:
+The IPsec profile is applied to the tunnel with:
 
 ```cisco
 tunnel protection ipsec profile PROF-DMVPN-IKEV1
 ```
 
----
-
 ### NHRP
 
-NHRP permite que los routers relacionen una IP de túnel con una IP WAN real.
+NHRP allows routers to associate a tunnel IP with a real WAN IP.
 
-En el Hub:
+On the Hub:
 
 ```cisco
 ip nhrp map multicast dynamic
 ip nhrp network-id 45
 ```
 
-En los Spokes:
+On the Spokes:
 
 ```cisco
 ip nhrp map 172.16.45.1 20.25.8.46
@@ -329,13 +194,11 @@ ip nhrp map multicast 20.25.8.46
 ip nhrp nhs 172.16.45.1
 ```
 
-Esto permite que R2 y R3 sepan que el Hub tiene IP de túnel `172.16.45.1` y dirección WAN `20.25.8.46`.
-
----
+This allows R2 and R3 to know that the Hub has tunnel IP `172.16.45.1` and WAN address `20.25.8.46`.
 
 ### EIGRP
 
-EIGRP se usa para anunciar dinámicamente las redes LAN por medio de la VPN.
+EIGRP is used to dynamically announce LANs via the VPN.
 
 ```cisco
 router eigrp 45
@@ -345,115 +208,71 @@ router eigrp 45
  passive-interface GigabitEthernet0/1
 ```
 
-La red `172.16.45.0/24` permite formar vecindades sobre el túnel. La red LAN se anuncia para que las demás sedes puedan alcanzarla.
+The network `172.16.45.0/24` allows forming adjacencies over the tunnel. The LAN network is announced so that other sites can reach it.
 
----
+## Configuration files
 
-## Archivos de configuración
+All configurations are in the folder [`configs/`](configs/) and use extension `.cfg`.
 
-Todas las configuraciones están en la carpeta [`configs/`](configs/) y usan extensión `.cfg`.
-
-| Dispositivo | Archivo | Descripción |
+| Device | File | Description |
 |---|---|---|
-| R1-HUB | [`configs/R1-HUB.cfg`](configs/R1-HUB.cfg) | Hub DMVPN con IKEv1, IPsec, NHRP dinámico, GRE multipunto y EIGRP |
-| R2-SPOKE1 | [`configs/R2-SPOKE1.cfg`](configs/R2-SPOKE1.cfg) | Spoke 1 con NHRP hacia el Hub, IKEv1, IPsec y EIGRP |
-| R3-SPOKE2 | [`configs/R3-SPOKE2.cfg`](configs/R3-SPOKE2.cfg) | Spoke 2 con NHRP hacia el Hub, IKEv1, IPsec y EIGRP |
-| ISP | [`configs/ISP.cfg`](configs/ISP.cfg) | Router ISP con enlaces WAN |
-| SW-HUB | [`configs/SW-HUB.cfg`](configs/SW-HUB.cfg) | Switch IOSvL2 con VLAN 45 |
-| SW-SPOKE1 | [`configs/SW-SPOKE1.cfg`](configs/SW-SPOKE1.cfg) | Switch IOSvL2 con VLAN 84 |
-| SW-SPOKE2 | [`configs/SW-SPOKE2.cfg`](configs/SW-SPOKE2.cfg) | Switch IOSvL2 con VLAN 58 |
-| PC-HUB | [`configs/PC-HUB.cfg`](configs/PC-HUB.cfg) | Configuración IP de PC-HUB |
-| PC-SPOKE1 | [`configs/PC-SPOKE1.cfg`](configs/PC-SPOKE1.cfg) | Configuración IP de PC-SPOKE1 |
-| PC-SPOKE2 | [`configs/PC-SPOKE2.cfg`](configs/PC-SPOKE2.cfg) | Configuración IP de PC-SPOKE2 |
+| R1-HUB | [`configs/R1-HUB.cfg`](configs/R1-HUB.cfg) | Hub DMVPN with IKEv1, IPsec, dynamic NHRP, GRE multipoint and EIGRP |
+| R2-SPOKE1 | [`configs/R2-SPOKE1.cfg`](configs/R2-SPOKE1.cfg) | Spoke 1 with NHRP towards the Hub, IKEv1, IPsec and EIGRP |
+| R3-SPOKE2 | [`configs/R3-SPOKE2.cfg`](configs/R3-SPOKE2.cfg) | Spoke 2 with NHRP towards the Hub, IKEv1, IPsec and EIGRP |
+| ISP | [`configs/ISP.cfg`](configs/ISP.cfg) | ISP Router with WAN links |
+| SW-HUB | [`configs/SW-HUB.cfg`](configs/SW-HUB.cfg) | IOSvL2 Switch with VLAN 45 |
+| SW-SPOKE1 | [`configs/SW-SPOKE1.cfg`](configs/SW-SPOKE1.cfg) | IOSvL2 Switch with VLAN 84 |
+| SW-SPOKE2 | [`configs/SW-SPOKE2.cfg`](configs/SW-SPOKE2.cfg) | IOSvL2 Switch with VLAN 58 |
+| PC-HUB | [`configs/PC-HUB.cfg`](configs/PC-HUB.cfg) | IP Configuration of PC-HUB |
+| PC-SPOKE1 | [`configs/PC-SPOKE1.cfg`](configs/PC-SPOKE1.cfg) | IP Configuration of PC-SPOKE1 |
+| PC-SPOKE2 | [`configs/PC-SPOKE2.cfg`](configs/PC-SPOKE2.cfg) | IP Configuration of PC-SPOKE2 |
 
----
+## Connectivity tests
 
-## Evidencias
+### Ping from PC-HUB to PC-SPOKE1
 
-### 1. Topología general
+![Ping PC-HUB to PC-SPOKE1](images/02_ping_pc_hub_a_pc_spoke1.png)
 
-<p align="center">
-  <img src="images/01_topologia_general.png" alt="Topología general" width="900">
-</p>
+The test shows connectivity from **PC-HUB** to **PC-SPOKE1** using the IP `192.168.84.10`. The first packets may fail while NHRP and IPsec finish negotiating, but then the traffic responds correctly.
 
-Esta imagen evidencia la topología completa en GNS3 con nombre, matrícula, Hub, dos Spokes, ISP, switches y PCs.
+### Active interfaces on R1-HUB
 
----
+![show ip interface brief R1](images/03_r1_show_ip_interface_brief.png)
 
-### 2. Ping desde PC-HUB hacia PC-SPOKE1
+The command confirms that R1 has its WAN, LAN and `Tunnel0` interfaces active.
 
-<p align="center">
-  <img src="images/02_ping_pc_hub_a_pc_spoke1.png" alt="Ping PC-HUB a PC-SPOKE1" width="900">
-</p>
+### NHRP Table on R1-HUB
 
-La prueba muestra conectividad desde **PC-HUB** hacia **PC-SPOKE1** usando la IP `192.168.84.10`. Los primeros paquetes pueden fallar mientras NHRP e IPsec terminan de negociar, pero luego el tráfico responde correctamente.
+![show ip nhrp R1](images/04_r1_show_ip_nhrp.png)
 
----
+R1 shows the dynamically registered Spokes:
 
-### 3. Interfaces activas en R1-HUB
+- `172.16.45.2` associated with `20.25.8.50`.
+- `172.16.45.3` associated with `20.25.8.54`.
 
-<p align="center">
-  <img src="images/03_r1_show_ip_interface_brief.png" alt="show ip interface brief R1" width="900">
-</p>
+### IKEv1 Status on R3-SPOKE2
 
-El comando confirma que R1 tiene activas sus interfaces WAN, LAN y `Tunnel0`.
+![show crypto isakmp sa R3](images/05_r3_show_crypto_isakmp_sa.png)
 
----
+The status `QM_IDLE` indicates that IKEv1 negotiated correctly and that the security associations are active.
 
-### 4. Tabla NHRP en R1-HUB
+### IPsec Status on R2-SPOKE1
 
-<p align="center">
-  <img src="images/04_r1_show_ip_nhrp.png" alt="show ip nhrp R1" width="900">
-</p>
+![show crypto ipsec sa part 1](images/06_r2_show_crypto_ipsec_sa_parte1.png)
 
-R1 muestra a los Spokes registrados dinámicamente:
+The output shows encapsulated and decapsulated packets, confirming that IPsec protects traffic over `Tunnel0`.
 
-- `172.16.45.2` asociado a `20.25.8.50`.
-- `172.16.45.3` asociado a `20.25.8.54`.
+### IPsec SAs Detail
 
----
+![show crypto ipsec sa part 2](images/07_r2_show_crypto_ipsec_sa_parte2.png)
 
-### 5. Estado IKEv1 en R3-SPOKE2
+Incoming and outgoing IPsec SAs in active state, with transform-set ESP AES/SHA.
 
-<p align="center">
-  <img src="images/05_r3_show_crypto_isakmp_sa.png" alt="show crypto isakmp sa R3" width="900">
-</p>
+### Tunnel0 Configuration in R1-HUB
 
-El estado `QM_IDLE` indica que IKEv1 negoció correctamente y que las asociaciones de seguridad están activas.
+![show running-config interface Tunnel0](images/hub-tunnel-settings.png)
 
----
-
-### 6. Estado IPsec en R2-SPOKE1
-
-<p align="center">
-  <img src="images/06_r2_show_crypto_ipsec_sa_parte1.png" alt="show crypto ipsec sa parte 1" width="900">
-</p>
-
-La salida muestra paquetes encapsulados y desencapsulados, confirmando que IPsec protege tráfico por `Tunnel0`.
-
----
-
-### 7. Detalle de SAs IPsec
-
-<p align="center">
-  <img src="images/07_r2_show_crypto_ipsec_sa_parte2.png" alt="show crypto ipsec sa parte 2" width="900">
-</p>
-
-Se observan SAs entrantes y salientes en estado activo, con transform-set ESP AES/SHA.
-
----
-
-### 8. Configuración de Tunnel0 en R1-HUB
-
-<p align="center">
-  <img src="images/08_r1_show_running_config_tunnel0.png" alt="show running-config interface Tunnel0" width="900">
-</p>
-
-La evidencia muestra los comandos principales de DMVPN Fase 2: NHRP, GRE multipunto, ajustes MTU/MSS, comandos especiales de EIGRP y protección IPsec.
-
----
-
-## Comandos de verificación
+## Verification commands
 
 ### Interfaces
 
@@ -480,7 +299,7 @@ show ip nhrp
 show crypto isakmp sa
 ```
 
-Estado esperado:
+Session state
 
 ```text
 QM_IDLE
@@ -492,7 +311,7 @@ QM_IDLE
 show crypto ipsec sa
 ```
 
-Validar que aumenten:
+Verify that they increase:
 
 ```text
 #pkts encaps
@@ -506,33 +325,33 @@ show ip eigrp neighbors
 show ip route eigrp
 ```
 
-### Comprobación de Fase 2
+### Phase 2 Check
 
-En R2:
+On R2:
 
 ```cisco
 show ip route 192.168.58.0
 ```
 
-Debe aparecer vía:
+Must appear via:
 
 ```text
 172.16.45.3
 ```
 
-En R3:
+On R3:
 
 ```cisco
 show ip route 192.168.84.0
 ```
 
-Debe aparecer vía:
+Must appear via:
 
 ```text
 172.16.45.2
 ```
 
-### Pings finales
+### Final Pings
 
 ```bash
 PC-HUB> ping 192.168.84.10
@@ -541,48 +360,10 @@ PC-SPOKE1> ping 192.168.58.10
 PC-SPOKE2> ping 192.168.84.10
 ```
 
----
+## Result
 
-## Estructura del repositorio
-
-```text
-DMVP-Hub-Spoke-IKEv1-Phase-2/
-│
-├── README.md
-│
-├── docs/
-│   └── Documentacion Tecnica Profesional.pdf
-│
-├── images/
-│   ├── 01_topologia_general.png
-│   ├── 02_ping_pc_hub_a_pc_spoke1.png
-│   ├── 03_r1_show_ip_interface_brief.png
-│   ├── 04_r1_show_ip_nhrp.png
-│   ├── 05_r3_show_crypto_isakmp_sa.png
-│   ├── 06_r2_show_crypto_ipsec_sa_parte1.png
-│   ├── 07_r2_show_crypto_ipsec_sa_parte2.png
-│   └── 08_r1_show_running_config_tunnel0.png
-│
-└── configs/
-    ├── ISP.cfg
-    ├── PC-HUB.cfg
-    ├── PC-SPOKE1.cfg
-    ├── PC-SPOKE2.cfg
-    ├── R1-HUB.cfg
-    ├── R2-SPOKE1.cfg
-    ├── R3-SPOKE2.cfg
-    ├── SW-HUB.cfg
-    ├── SW-SPOKE1.cfg
-    └── SW-SPOKE2.cfg
-```
+R1-HUB listed the spokes in NHRP, the IKEv1 session reached `QM_IDLE` and IPsec recorded traffic. A successful ping from the hub establishes branch reachability. To identify a direct spoke path, compare the next hop and the peer entries on a spoke.
 
 ---
 
-## Conclusión
-
-El laboratorio demuestra una VPN **DMVPN Hub and Spoke Fase 2** usando **IKEv1/IPsec** y **EIGRP**. Las evidencias confirman que las interfaces están activas, los Spokes se registran mediante NHRP, IKEv1 queda en estado `QM_IDLE`, IPsec protege tráfico, EIGRP aprende rutas dinámicas y existe conectividad entre las LANs.
-
-La prueba más importante es la comunicación entre Spokes, porque confirma el comportamiento esperado de **DMVPN Fase 2**.
-
-
-</details>
+Michael Robles · [MIT License](LICENSE)
