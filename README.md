@@ -1,12 +1,50 @@
 <p align="right"><a href="README.es.md">Español</a></p>
 
-<h1 align="center">DMVPN Phase 2 with EIGRP</h1>
+<h1 align="center">Phase 2 hub-and-spoke DMVPN with IKEv1 and EIGRP</h1>
 
 [Video](https://youtu.be/W1ePrYkyxNs) · [Technical report (PDF)](docs/technical-report.en.pdf)
 
 > The screenshots come from the original lab. Identifying details have been masked in this edition. The configuration files use placeholders for private fields. Use them as references.
 
 R2-SPOKE1 and R3-SPOKE2 register with R1-HUB using NHRP. In DMVPN Phase 2, EIGRP preserves the remote spoke as the next hop so that the branches can establish a direct IPsec path.
+
+## Contents
+
+1. [Overview](#overview)
+2. [Lab objective](#lab-objective)
+3. [Topology](#topology)
+4. [Repository structure](#repository-structure)
+5. [IP addressing](#ip-addressing)
+6. [VLANs](#vlans)
+7. [VPN Parameters](#vpn-parameters)
+8. [Technical Explanation](#technical-explanation)
+9. [Configuration files](#configuration-files)
+10. [Connectivity tests](#connectivity-tests)
+11. [Verification commands](#verification-commands)
+12. [Validation summary](#validation-summary)
+13. [Result](#result)
+
+## Overview
+
+This lab implements a **Phase 2 DMVPN** in a **hub-and-spoke** topology. It contains a central router, two branch routers, an ISP router and a LAN behind each DMVPN peer.
+
+**R1-HUB** is the hub. **R2-SPOKE1** and **R3-SPOKE2** are the spokes. The **ISP** router simulates the public network in GNS3.
+
+The private LANs communicate across a **DMVPN** cloud protected by **IKEv1/IPsec**. The ISP provides WAN reachability between the routers. The private LANs and the IPsec configuration belong to the three sites.
+
+## Lab objective
+
+Configure and demonstrate a **point-to-multipoint Phase 2 hub-and-spoke DMVPN with IKEv1 and dynamic routing**.
+
+The design calls for the following checks.
+
+- WAN reachability between the hub and spokes through the ISP.
+- A DMVPN tunnel using **multipoint GRE**.
+- Spoke registration with the hub through **NHRP**.
+- Protection with **IKEv1/IPsec**.
+- Automatic network advertisement through **EIGRP**.
+- Communication between the hub and spokes.
+- Direct **spoke-to-spoke** communication, a key property of Phase 2 DMVPN.
 
 ## Topology
 
@@ -42,6 +80,14 @@ R2-SPOKE1 and R3-SPOKE2 register with R1-HUB using NHRP. In DMVPN Phase 2, EIGRP
 | ISP | Gi0/2 | R3-SPOKE2 | Gi0/0 |
 | R3-SPOKE2 | Gi0/1 | SW-SPOKE2 | Gi0/0 |
 | SW-SPOKE2 | Gi0/1 | PC-SPOKE2 | e0 |
+
+## Repository structure
+
+| Folder | Lab material |
+| --- | --- |
+| [`configs/`](configs/) | Configurations for the hub, both branches, the ISP, three switches and three workstations. |
+| [`images/`](images/) | Topology and lab evidence. The guide includes 8 images alongside the steps they illustrate. |
+| `docs/` | Technical report linked at the top of the guide and a Spanish translation of the license. |
 
 ## IP addressing
 
@@ -362,6 +408,16 @@ PC-SPOKE1> ping 192.168.58.10
 PC-SPOKE2> ping 192.168.84.10
 ```
 
+## Validation summary
+
+| Test | Device and reading | What it establishes |
+| --- | --- | --- |
+| Reachability from headquarters | PC-HUB to PC-SPOKE1 | The branch responds to the central site. |
+| Branch registration | `show ip nhrp` on R1-HUB | The hub knows both spokes. |
+| Negotiation | `show crypto isakmp sa` on R3-SPOKE2 | The IKEv1 session shows `QM_IDLE`. |
+| Protected traffic | Two views of `show crypto ipsec sa` on R2-SPOKE1 | The counters record traffic for the association. |
+| Direct path between spokes | Remote LAN route and NHRP peer on R2 | Verification requires both readings at the branch. |
+
 ## Result
 
 R1-HUB listed the spokes in NHRP, the IKEv1 session reached `QM_IDLE` and IPsec recorded traffic. A successful ping from the hub establishes branch reachability. To identify a direct spoke path, compare the next hop and the peer entries on a spoke.
@@ -372,4 +428,4 @@ A reply from R1 verifies only that path. To check the link between branches, rec
 
 ---
 
-Michael Robles · [MIT License](LICENSE)
+iClexi · [MIT License](LICENSE)

@@ -1,12 +1,50 @@
 <p align="right"><a href="README.md">English</a></p>
 
-<h1 align="center">DMVPN fase 2 con EIGRP</h1>
+<h1 align="center">DMVPN Hub and Spoke fase 2 con IKEv1 y EIGRP</h1>
 
 [Video](https://youtu.be/W1ePrYkyxNs) · [Informe técnico (PDF)](docs/Documentacion%20Tecnica%20Profesional.pdf)
 
 > Las capturas corresponden a la prueba original. En esta edición se han ocultado los datos de identificación. Los archivos de configuración contienen marcadores en los campos privados. Úsalos como referencia.
 
 R2-SPOKE1 y R3-SPOKE2 se registran en R1-HUB mediante NHRP. En la fase 2 de DMVPN, EIGRP conserva la sucursal de destino como siguiente salto para que las dos sedes puedan establecer un trayecto IPsec directo.
+
+## Índice
+
+1. [Descripción general](#descripción-general)
+2. [Objetivo de la práctica](#objetivo-de-la-práctica)
+3. [Topología](#topología)
+4. [Estructura del repositorio](#estructura-del-repositorio)
+5. [Direccionamiento IP](#direccionamiento-ip)
+6. [VLANs utilizadas](#vlans-utilizadas)
+7. [Parámetros de la VPN](#parámetros-de-la-vpn)
+8. [Explicación técnica](#explicación-técnica)
+9. [Archivos de configuración](#archivos-de-configuración)
+10. [Pruebas de funcionamiento](#pruebas-de-funcionamiento)
+11. [Comandos de verificación](#comandos-de-verificación)
+12. [Resumen de validación](#resumen-de-validación)
+13. [Resultado](#resultado)
+
+## Descripción general
+
+Este laboratorio implementa una VPN **DMVPN Fase 2** con diseño **Hub and Spoke**. La topología está formada por un router central, dos routers remotos, un router ISP y una LAN detrás de cada peer DMVPN.
+
+El router **R1-HUB** funciona como el Hub de la VPN. Los routers **R2-SPOKE1** y **R3-SPOKE2** funcionan como Spokes. El router **ISP** representa la red pública o Internet simulado dentro de GNS3.
+
+La comunicación entre las LANs privadas se realiza mediante una nube **DMVPN** protegida con **IKEv1/IPsec**. El ISP solo conecta las IP WAN de los routers, pero no participa en el cifrado ni tiene configuradas las redes privadas internas.
+
+## Objetivo de la práctica
+
+Configurar y demostrar una VPN **Hub and Spoke punto a multipunto DMVPN Fase 2 con IKEv1 y enrutamiento dinámico**.
+
+Las pruebas previstas en el diseño son las siguientes.
+
+- Conectividad WAN entre el Hub y los Spokes a través del ISP.
+- Túnel DMVPN usando **GRE multipunto**.
+- Registro de Spokes en el Hub mediante **NHRP**.
+- Seguridad mediante **IKEv1/IPsec**.
+- Anuncio automático de redes mediante **EIGRP**.
+- Comunicación entre Hub y Spokes.
+- Comunicación directa **Spoke-to-Spoke**, característica clave de DMVPN Fase 2.
 
 ## Topología
 
@@ -42,6 +80,14 @@ R2-SPOKE1 y R3-SPOKE2 se registran en R1-HUB mediante NHRP. En la fase 2 de DMVP
 | ISP | Gi0/2 | R3-SPOKE2 | Gi0/0 |
 | R3-SPOKE2 | Gi0/1 | SW-SPOKE2 | Gi0/0 |
 | SW-SPOKE2 | Gi0/1 | PC-SPOKE2 | e0 |
+
+## Estructura del repositorio
+
+| Carpeta | Contenido de la práctica |
+| --- | --- |
+| [`configs/`](configs/) | Configuraciones del concentrador, las dos sucursales, el ISP, los tres switches y las tres estaciones. |
+| [`images/`](images/) | Topología y evidencias de la práctica. La guía enlaza 8 imágenes junto a los pasos que ilustran. |
+| `docs/` | Informe técnico enlazado en la cabecera y traducción de la licencia. |
 
 ## Direccionamiento IP
 
@@ -362,6 +408,16 @@ PC-SPOKE1> ping 192.168.58.10
 PC-SPOKE2> ping 192.168.84.10
 ```
 
+## Resumen de validación
+
+| Prueba | Equipo y lectura | Qué permite concluir |
+| --- | --- | --- |
+| Alcance desde la sede central | PC-HUB hacia PC-SPOKE1 | La sucursal responde a la sede central. |
+| Registro de las sucursales | `show ip nhrp` en R1-HUB | El concentrador conoce a las dos sucursales. |
+| Negociación | `show crypto isakmp sa` en R3-SPOKE2 | La sesión IKEv1 muestra `QM_IDLE`. |
+| Tráfico protegido | Dos vistas de `show crypto ipsec sa` en R2-SPOKE1 | Los contadores registran tráfico de la asociación. |
+| Trayecto directo entre sucursales | Ruta de la LAN remota y par NHRP en R2 | La comprobación requiere ambas lecturas desde la sucursal. |
+
 ## Resultado
 
 R1-HUB mostró los registros NHRP de las sucursales, la sesión IKEv1 llegó a `QM_IDLE` e IPsec registró tráfico. El ping desde la sede central confirma el acceso a la sucursal. Para distinguir un trayecto directo entre sucursales, se comparan el siguiente salto y los pares que muestra la sucursal.
@@ -372,4 +428,4 @@ Una respuesta desde R1 solo verifica ese recorrido. Para comprobar el enlace ent
 
 ---
 
-Michael Robles · [Licencia MIT](docs/LICENSE.es.md)
+iClexi · [Licencia MIT](docs/LICENSE.es.md)
