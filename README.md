@@ -272,6 +272,8 @@ Incoming and outgoing IPsec SAs in active state, with transform-set ESP AES/SHA.
 
 ![show running-config interface Tunnel0](images/hub-tunnel-settings.png)
 
+On R1-HUB, `Tunnel0` uses multipoint GRE and NHRP. The screenshot shows an MTU of 1400 and an MSS of 1360. Both `next-hop-self` and `split-horizon` are disabled for EIGRP 45. The last interface command applies the IPsec profile.
+
 ## Verification commands
 
 ### Interfaces

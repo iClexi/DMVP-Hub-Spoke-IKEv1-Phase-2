@@ -272,7 +272,7 @@ Se observan SAs entrantes y salientes en estado activo, con transform-set ESP AE
 
 ![show running-config interface Tunnel0](images/hub-tunnel-settings.png)
 
-La salida muestra los comandos principales de DMVPN Fase 2: NHRP, GRE multipunto, ajustes MTU/MSS, comandos especiales de EIGRP y protección IPsec.
+En R1-HUB, `Tunnel0` usa GRE multipunto y NHRP. La captura muestra una MTU de 1400 y un MSS de 1360. Para EIGRP 45 están desactivados `next-hop-self` y `split-horizon`. La última línea de la interfaz aplica el perfil de IPsec.
 
 ## Comandos de verificación
 
